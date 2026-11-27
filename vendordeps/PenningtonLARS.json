@@ -1,0 +1,19 @@
+{
+  "fileName": "PenningtonLARS.json",
+  "name": "Pennington Laboratories LARS",
+  "version": "1.4.0",
+  "wpilibYear": "2026",
+  "uuid": "7f87e19e-93aa-4b95-9d1a-35e84a29c6d1",
+  "mavenUrls": [
+    "https://jitpack.io"
+  ],
+  "jsonUrl": "https://raw.githubusercontent.com/Pennington-Laboratories-Official/LARS-WPILib/main/vendordeps/PenningtonLARS.json",
+  "javaDependencies": [
+    {
+      "groupId": "com.github.Pennington-Laboratories-Official",
+      "artifactId": "LARS-WPILib",
+      "version": "v1.4.0"
+    }
+  ],
+  "jniDependencies": []
+}

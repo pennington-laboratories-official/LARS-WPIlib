@@ -1,0 +1,6 @@
+.gradle/
+build/
+out/
+*.class
+.DS_Store
+.vscode/
