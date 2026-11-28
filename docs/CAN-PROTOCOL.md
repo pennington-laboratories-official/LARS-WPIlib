@@ -93,7 +93,7 @@ Status flags:
 - Bit 4: sensor fault
 - Bit 5: CAN/controller fault
 
-When CAN is enabled, the sensor sends a 50 Hz heartbeat/status frame. In analog-only mode, CAN is disabled and no heartbeat is expected. A missing heartbeat alone cannot prove a physical cable fault; the host should report a communication timeout rather than claiming a specific wiring failure.
+When CAN is enabled, the sensor sends a 50 Hz heartbeat/status frame. In analog-only mode, CAN is disabled and no heartbeat is expected. A missing heartbeat alone cannot prove a cable fault. The user should report a communication timeout rather than claiming a specific wiring failure.
 
 ## Measurement frame — `0x102`
 
@@ -105,7 +105,7 @@ When CAN is enabled, the sensor sends a 50 Hz heartbeat/status frame. In analog-
 | 4–5 | Horizontal angle, signed centidegrees |
 | 6–7 | Vertical angle, signed centidegrees |
 
-`0xFFFF` is reserved for invalid distance. Angle values are signed. Forward Scan uses the center measurement; the firmware specification defines the center-zone selection.
+`0xFFFF` is reserved for invalid distance. Angle values are signed. Forward Scan uses the center measurement; the firmware specification defines the center-zone selection as an average of the 4 center grids for higher accuracy and ease of use.
 
 ## Limit frame — `0x103`
 
@@ -193,7 +193,7 @@ During up to three missed frames, the firmware may publish a constant-velocity p
 
 ## Timing and data policy
 
-- Polling is the default. A request returns the most recently completed sensor result; it must not trigger a new ranging acquisition.
+- PLEASE NOTE: Polling is the default. A request returns the most recently completed sensor result; it must not trigger a new ranging acquisition.
 - Broadcast is disabled by default.
 - When broadcast is enabled, the sensor sends a result as soon as new data is available, limited by the configured maximum broadcast rate (up to 60 Hz) and the active mode's actual frame rate.
 - Do not queue stale datasets. If the host is behind, the newest complete measurement takes priority.
@@ -216,13 +216,8 @@ Robot-relative convention:
 - Distance: millimeters
 - Angles: degrees at the public API; centidegrees on CAN
 
-The host selects both coordinate format and coordinate frame independently. Object clustering uses neighboring valid zones with a range-continuity threshold of 250 mm. The current firmware uses a nominal 45° horizontal and vertical grid field estimate; this angular projection requires calibration against the actual optical/mechanical assembly before precision use. The optional mounting transform is applied only when robot-relative coordinates are selected and the transform is enabled. Rotation order is `Rz(yaw) * Ry(pitch) * Rx(roll)`, followed by translation. The public API reports both selected settings with each object record.
+The user selects both coordinate format and coordinate frame independently. Object clustering uses neighboring valid zones with a range-continuity threshold of 250 mm. The current firmware uses a nominal 45° horizontal and vertical grid field estimate; this angular projection requires calibration against the actual optical/mechanical assembly before precision use. The optional mounting transform is applied only when robot-relative coordinates are selected and the transform is enabled. Rotation order is `Rz(yaw) * Ry(pitch) * Rx(roll)`, followed by translation. The public API reports both selected settings with each object record.
 
 ## Versioning
 
 The protocol major version changes for incompatible wire-format changes. The minor version changes for backward-compatible additions. Protocol 1.0 uses unique API IDs per grid fragment and per object slot so WPILib `readPacketNew()` cannot overwrite repeated fragments sharing one API ID. A library should reject or flag an unsupported major version rather than silently interpreting unknown frames.
-
-
-## Implementation status and constraints
-
-The STM32 source implements runtime 4x4/8x8 reconfiguration, unique-ID grid fragmentation, potentiometer-derived limit thresholds, PA4 DAC output, object clustering and persistent short-lived track association, position/velocity records, coordinate-format and coordinate-frame selection, mounting transforms, runtime Device ID assignment, flash-persistent settings, and FDCAN error-state reporting. The Java source reassembles unique-ID grid fragments and each object’s position, track metadata, and velocity into complete tracked-object records. Object angles currently rely on nominal 45-degree horizontal/vertical grid estimates and a 250 mm cluster continuity threshold; calibrate/tune these against the assembled sensor and real FRC scenes. Track IDs are heuristic and may swap/merge/split in crowded or low-resolution scenes. The target project has not been hardware-validated; verify FOV/angle calibration, flash-page behavior, actual FDCAN clock, bus timing, DAC scaling, pot calibration, and roboRIO interoperability before production use.
