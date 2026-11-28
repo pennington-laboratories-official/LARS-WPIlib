@@ -7,8 +7,8 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 /**
- * Illustrative integration example. Copy the relevant parts into your robot project;
- * this file is not included in the library's main source set.
+ * Simple Integration example. Copy only relevant parts into your robot project.
+ * This file is not included in the library's main source.
  */
 public class BasicRobotExample extends TimedRobot {
     private final LARS frontSensor = new LARS(0);
