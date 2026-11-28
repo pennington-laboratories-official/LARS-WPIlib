@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 - firmware confirmation
+
+- Firmware 1.4.2 verified on LARS hardware V4.0.
+- Minor fixes in CAN implementation added to accommodate frame dropouts and noise.
+
 ## 1.4.0 — limit references and analog handoff
 
 - Updated the default FRC CAN manufacturer identity to Pennington Laboratories ID 21 (device type 6).
